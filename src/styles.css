@@ -1,0 +1,35 @@
+@font-face { font-family: Mono; font-weight: 400; src: url(../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2); }
+@font-face { font-family: Mono; font-weight: 700; src: url(../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff2); }
+@font-face { font-family: Sans; font-weight: 400; src: url(../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2); }
+@font-face { font-family: Sans; font-weight: 500; src: url(../node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2); }
+@font-face { font-family: Sans; font-weight: 600; src: url(../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2); }
+@font-face { font-family: Sans; font-weight: 800; src: url(../node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2); }
+
+* { box-sizing: border-box; margin: 0; }
+html, body { background: transparent; }
+body { font-family: Sans, sans-serif; color: #e6edf3; -webkit-font-smoothing: antialiased; }
+#stage { position: relative; overflow: hidden; }
+#stage svg, #stage canvas, .abs { position: absolute; }
+.mono { font-family: Mono, monospace; font-variant-ligatures: none; }
+
+.panel {
+  position: absolute; inset: 0; border-radius: 16px; overflow: hidden;
+  background: radial-gradient(90% 120% at 50% 0, #121b27, #0b1119 75%);
+}
+.panel::after {
+  content: ''; position: absolute; inset: 0; border-radius: 16px; pointer-events: none;
+  border: 2px solid #2d424f; box-shadow: inset 0 1px 0 #7fb2c82e, inset 0 0 40px #0006;
+}
+.panel.bar, .panel.bar::after { border-radius: 10px 10px 4px 4px; }
+.grid {
+  position: absolute; inset: 0; background-size: 41px 41px;
+  background-image: linear-gradient(#6fa8c81f 1px, transparent 1px), linear-gradient(90deg, #6fa8c81f 1px, transparent 1px);
+}
+.head {
+  position: absolute; left: 0; right: 0; top: 0; height: 57px; padding: 0 20px;
+  display: flex; align-items: center; gap: 12px;
+  background: linear-gradient(#1d2832, #17212b); border-bottom: 2px solid #2d424f;
+  font: 700 21.5px Mono; letter-spacing: -0.35px; color: #f2f6fa;
+}
+#stage .head svg, .head img { position: static; width: 27px; height: 27px; flex: none; }
+.head span { font-weight: 400; color: #8b98a5; }

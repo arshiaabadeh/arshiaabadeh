@@ -1,0 +1,5 @@
+node_modules/
+.render.html
+# raw source images, never published
+reference.png
+portrait.jpg
