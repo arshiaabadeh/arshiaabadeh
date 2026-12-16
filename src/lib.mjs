@@ -19,9 +19,3 @@ export const lineIcon = (d, c = '#8b98a5') =>
 
 export const head = (icon, title, sub = '') =>
   `<div class="head">${icon}<div>${esc(title)}${sub && ` <span>${esc(sub)}</span>`}</div></div>`;
-
-// deterministic noise, so re-renders are stable
-export const rng = (seed) => () => {
-  seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-  return seed / 2 ** 32;
-};

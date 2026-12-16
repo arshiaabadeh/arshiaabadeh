@@ -1,84 +1,84 @@
-import { W, svg, blur, rng } from './lib.mjs';
+import { C, M, V, VT, INK, n, poly, text, linear, glow, doc, rng, tw } from './svg.mjs';
 
-const H = 530;
-const TITLE = 'ARSHIYA ABADEH';
-const FACE = 'linear-gradient(90deg,#63e3f2 0%,#86cdf8 22%,#a79bf6 46%,#cf95f4 66%,#f59ae0 84%,#f0b9c4 100%)';
+// Display letterforms drawn for this banner, 100 units tall
+function letter(ch, W = 98, s = 24) {
+  const H = 100, r = W - s, c = 22, i = 9, m = W / 2;
+  if (ch === 'I') return [[[[0, 0], [s, 0], [s, H], [0, H]]], s];
+  return [{
+    A: [[[0, H], [0, c], [c, 0], [W - c, 0], [W, c], [W, H], [r, H], [r, 74], [s, 74], [s, H]], [[s, 53], [s, 22 + i], [s + i, 22], [r - i, 22], [r, 22 + i], [r, 53]]],
+    R: [[[0, 0], [W - 18, 0], [W, 18], [W, 46], [W - 18, 64], [W - 14, 64], [W, 78], [W, H], [r, H], [r, 84], [r - 16, 66], [s, 66], [s, H], [0, H]], [[s, 21], [r - 8, 21], [r, 29], [r, 37], [r - 8, 45], [s, 45]]],
+    S: [[[19, 0], [W, 0], [W - 9, 21], [s + 6, 21], [s, 27], [s, 33], [s + 6, 39], [W - 19, 39], [W, 58], [W, 81], [W - 19, H], [0, H], [9, 79], [r - 6, 79], [r, 73], [r, 67], [r - 6, 61], [19, 61], [0, 42], [0, 19]]],
+    H: [[[0, 0], [s, 0], [s, 39], [r, 39], [r, 0], [W, 0], [W, H], [r, H], [r, 61], [s, 61], [s, H], [0, H]]],
+    Y: [[[0, 0], [s, 0], [s, 30], [s + 9, 39], [r - 9, 39], [r, 30], [r, 0], [W, 0], [W, 42], [W - 19, 61], [m + s / 2, 61], [m + s / 2, H], [m - s / 2, H], [m - s / 2, 61], [19, 61], [0, 42]]],
+    B: [[[0, 0], [W - 18, 0], [W - 3, 15], [W - 3, 38], [W - 14, 49], [W, 62], [W, 82], [W - 18, H], [0, H]], [[s, 20], [r - 9, 20], [r - 3, 26], [r - 3, 34], [r - 9, 40], [s, 40]], [[s, 60], [r - 6, 60], [r, 66], [r, 74], [r - 6, 80], [s, 80]]],
+    D: [[[0, 0], [W - c, 0], [W, c], [W, H - c], [W - c, H], [0, H]], [[s, 21], [r - i, 21], [r, 21 + i], [r, 79 - i], [r - i, 79], [s, 79]]],
+    E: [[[0, 0], [W, 0], [W - 9, 21], [s, 21], [s, 39], [W - 16, 39], [W - 16, 61], [s, 61], [s, 79], [W - 9, 79], [W, H], [0, H]]],
+  }[ch], W];
+}
+const GAP = 17, SPACE = 46;
+const width = (s) => [...s].reduce((a, ch) => a + (ch === ' ' ? SPACE : letter(ch)[1] + GAP), -GAP);
+function word(s, cx, y, k) {
+  let x = cx - (width(s) * k) / 2, d = '';
+  for (const ch of s) {
+    if (ch === ' ') { x += SPACE * k; continue; }
+    const [shapes, w] = letter(ch);
+    for (const p of shapes) d += poly(p.map(([a, b]) => [x + a * k, y + b * k]));
+    x += (w + GAP) * k;
+  }
+  return d;
+}
 
-const corners = (x, y, w, h, l, c, sw = 2) =>
-  `<path d="M${x} ${y + l}V${y}H${x + l}M${x + w - l} ${y}H${x + w}V${y + l}M${x + w} ${y + h - l}V${y + h}H${x + w - l}M${x + l} ${y + h}H${x}V${y + h - l}" fill="none" stroke="${c}" stroke-width="${sw}"/>`;
-const plus = (x, y, s, c) => `<path d="M${x - s} ${y}h${2 * s}M${x} ${y - s}v${2 * s}" stroke="${c}" stroke-width="1.6"/>`;
-const callout = (x, y, w, h, c) =>
-  `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#0b2a35" fill-opacity=".78"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" fill-opacity=".12" stroke="${c}" stroke-opacity=".35"/>${corners(x, y, w, h, 9, c)}`;
-const streak = (x, y, w, c) =>
-  `<rect x="${x}" y="${y - 3}" width="${w}" height="8" rx="4" fill="${c}" opacity=".75" filter="url(#b5)"/><rect x="${x}" y="${y}" width="${w}" height="2.2" rx="1" fill="${c}"/><rect x="${x + w * 0.25}" y="${y}" width="${w * 0.5}" height="2.2" rx="1" fill="#fff" opacity=".85"/>`;
+// One soft ribbon: the same periodic curve stroked wide-to-narrow, drifting by exactly one period
+function aurora(w, y, amp, P, phase, size, stroke, cls) {
+  let d = '';
+  for (let x = -P - 60; x <= w + P + 60; x += 20) {
+    const a = (2 * Math.PI * x) / P + phase;
+    d += `${d ? 'L' : 'M'}${x} ${n(y + amp * Math.sin(a) + amp * 0.42 * Math.sin(2 * a + 1.3))}`;
+  }
+  return `<g class="${cls}" fill="none" stroke="url(#${stroke})" stroke-linejoin="round"><defs><path id="${cls}" d="${d}"/></defs>${Array.from({ length: 13 }, (_, i) => `<use href="#${cls}" stroke-width="${n(size * (1 - i / 13.5))}" stroke-opacity="${(0.022 + i * 0.0035).toFixed(3)}"/>`).join('')}<use href="#${cls}" stroke-width="2.600" stroke-opacity=".8"/></g>`;
+}
+export const ribbon = aurora;
+const loop = (id, P, stops) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${P}" y2="0" spreadMethod="repeat">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+export const AURORA = (P) => loop('a1', P, [[0, C], [0.35, V], [0.65, '#1f4bff'], [1, C]]) + loop('a2', P, [[0, V], [0.4, M], [0.7, '#2b3cff'], [1, V]]) + loop('a3', P, [[0, '#1636c9'], [0.5, C], [1, '#1636c9']]);
+export const DRIFT = (P) => `.d1{animation:dr 17s linear infinite}.d2{animation:dr 25s linear infinite reverse}.d3{animation:dr 33s linear infinite}@keyframes dr{to{transform:translateX(-${P}px)}}`;
 
-function microText() {
-  const r = rng(7);
-  let out = '';
-  const block = (x, y, rows, max, c, o) => {
-    for (let i = 0; i < rows; i++) {
-      const end = x + max * (0.55 + r() * 0.45);
-      for (let cx = x; cx < end;) {
-        const w = 3 + r() * 13;
-        out += `<rect x="${cx.toFixed(1)}" y="${y + i * 6.5}" width="${w.toFixed(1)}" height="2" rx="1" fill="${c}" opacity="${o}"/>`;
-        cx += w + 3;
-      }
-    }
-  };
-  block(146, 60, 3, 46, '#5c93a8', 0.45);
-  block(26, 330, 6, 36, '#58d7e6', 0.55);
-  block(404, 160, 4, 46, '#ff9a6b', 0.6);
-  block(80, 312, 2, 34, '#e05bd8', 0.6);
-  block(512, 428, 5, 66, '#e05bd8', 0.65);
-  block(30, 210, 1, 44, '#bfe9f2', 0.8);
+function build(w, h, lines, k, y0, lead, subs) {
+  const P = 800, cx = w / 2, r = rng(5);
+  let gridD = '', spark = '';
+  for (let x = cx % 40; x < w; x += 40) gridD += `M${x} 0V${h}`;
+  for (let y = 20; y < h; y += 40) gridD += `M0 ${y}H${w}`;
+  for (let i = 0; i < (w > 900 ? 34 : 20); i++) {
+    const x = cx % 40 + 40 * Math.floor(r() * (w / 40)), y = 20 + 40 * Math.floor(r() * (h / 40));
+    spark += `<path class="tw" style="animation-delay:-${n(r() * 5)}s" d="M${x - 5} ${y}h10M${x} ${y - 5}v10" stroke="${[C, VT, M][i % 3]}" stroke-width="1.400"/>`;
+  }
+  const face = lines.map((s, i) => word(s, cx, y0 + i * lead, k)).join('');
+  const half = (Math.max(...lines.map(width)) * k) / 2, bottom = y0 + (lines.length - 1) * lead + 100 * k;
+  const body = `<rect width="${w}" height="${h}" fill="url(#bg)"/>${glow(cx, h * 0.45, w * 0.5, h * 0.75, V, 0.55)}
+${aurora(w, h * 0.3, 34, P, 0, 190, 'a1', 'd1')}${aurora(w, h * 0.78, 30, P, 2.1, 170, 'a2', 'd2')}${aurora(w, h * 0.55, 46, P, 4, 130, 'a3', 'd3')}
+<path class="gr" d="${gridD}" stroke="#9fe8ff" stroke-opacity=".12"/>${spark}
+<ellipse cx="${cx}" cy="${n((y0 + bottom) / 2 + 12)}" rx="${n(half * 1.25)}" ry="${n((bottom - y0) * 0.95 + 36)}" fill="url(#shade)"/>
+<g class="halo" fill="none" stroke="url(#face)" stroke-linejoin="round">${[[26, 0.07], [16, 0.1], [9, 0.18], [4, 0.35]].map(([s, o]) => `<path d="${face}" stroke-width="${s}" stroke-opacity="${o}"/>`).join('')}</g>
+<path d="${face}" fill-rule="evenodd" fill="url(#face)"/><path d="${face}" fill-rule="evenodd" fill="url(#sheen)"/><path d="${face}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.100"/>
+<g clip-path="url(#tc)"><path class="shine" d="M${n(cx - half - 130)} ${y0 - 4}h44l-34 ${n(bottom - y0 + 8)}h-44z" fill="#fff" opacity=".75"/></g>
+${subs}<g fill="none" stroke-width="2.200"><path d="M18 44V18H44M18 ${h - 44}V${h - 18}H44" stroke="${C}"/><path d="M${w - 44} 18H${w - 18}V44M${w - 18} ${h - 44}V${h - 18}H${w - 44}" stroke="${M}"/></g>
+<rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="15" fill="none" stroke="url(#edge)" stroke-width="2"/>`;
+  return doc(w, h, 'Arshiya Abadeh', 'Full-Stack Web Developer. React, TypeScript, Node.js.', body, {
+    css: `${DRIFT(P)}.tw{animation:tw 5s ease-in-out infinite}@keyframes tw{0%,100%{opacity:.1}50%{opacity:1}}.gr{animation:gr 6s ease-in-out infinite}@keyframes gr{50%{stroke-opacity:.24}}`
+      + `.halo{animation:ha 4s ease-in-out infinite}@keyframes ha{50%{opacity:.55}}.shine{animation:sh 7s cubic-bezier(.6,0,.3,1) infinite}@keyframes sh{0%,50%{transform:none}85%,100%{transform:translateX(${n(half * 2 + 260)}px)}}`,
+    defs: `${AURORA(P)}<linearGradient id="face" gradientUnits="userSpaceOnUse" x1="${n(cx - half)}" y1="0" x2="${n(cx + half)}" y2="0"><stop offset="0" stop-color="${C}"/><stop offset=".5" stop-color="#a45bff"/><stop offset="1" stop-color="#ff2f97"/></linearGradient>`
+      + `<linearGradient id="sheen" gradientUnits="userSpaceOnUse" x1="0" y1="${y0}" x2="0" y2="${n(y0 + (lines.length > 1 ? lead : 100 * k))}" spreadMethod="repeat"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`
+      + `<radialGradient id="shade"><stop offset="0" stop-color="#05060e" stop-opacity=".78"/><stop offset=".6" stop-color="#05060e" stop-opacity=".5"/><stop offset="1" stop-color="#05060e" stop-opacity="0"/></radialGradient><clipPath id="tc"><path clip-rule="evenodd" d="${face}"/></clipPath>`,
+  });
+}
+function subtitle(cx, y, parts, size) {
+  const sep = '  •  ', all = parts.join(sep);
+  let x = cx - tw(all, size) / 2, out = '';
+  parts.forEach((p, i) => {
+    if (i) { out += text(x, y, sep, size, [C, VT, M][(i - 1) % 3], { bold: true }); x += tw(sep, size); }
+    out += text(x, y, p, size, INK, { bold: p.startsWith('Full') }); x += tw(p, size);
+  });
   return out;
 }
-
-const pill = (x, w, c, icon, text) =>
-  `<div class="abs mono" style="left:${x}px;top:360px;width:${w}px;height:36px;border-radius:7px;border:2px solid ${c}cc;background:linear-gradient(${c}4d,${c}24);box-shadow:0 0 18px ${c}66,inset 0 0 12px ${c}33,inset 0 1px 0 #ffffff55;color:${c};font-size:16px;letter-spacing:-.25px;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;text-shadow:0 0 10px ${c}88;filter:brightness(1.12)">${icon}${text}</div>`;
-const glyph = (w, h, d, c) => `<svg style="position:static" width="${w}" height="${h}" viewBox="0 0 24 24" preserveAspectRatio="none"><path d="${d}" fill="${c}"/></svg>`;
-
-export function hero() {
-  const behind = svg(W, H, `<defs>${blur('b5', 4)}</defs>
-    ${corners(66, 112, 56, 54, 13, '#6fc9d6')}<rect x="78" y="124" width="32" height="30" rx="3" fill="#6fc9d622" stroke="#6fc9d688"/>${plus(94, 139, 10, '#bdf4fb')}
-    ${microText()}${plus(142, 182, 5, '#ff6a7d')}${plus(446, 216, 7, '#b9c9ff')}${plus(440, 300, 5, '#ff4fa3')}${plus(136, 139, 5, '#4ea7b6')}
-    ${streak(118, 207, 44, '#ff3d9a')}${streak(498, 484, 46, '#ffb84d')}
-    <path d="M474 308v44M481 296v52M486 308v34" stroke="#c45cff" stroke-width="2.4" opacity=".85"/>`);
-  const front = svg(W, H, `<defs>${blur('b5', 4)}</defs>
-    <path d="M372 126L396 99H410" stroke="#bdf4fb" stroke-width="1.8" fill="none"/><circle cx="370" cy="128" r="9" fill="#00f5ff" opacity=".6" filter="url(#b5)"/><circle cx="370" cy="128" r="4" fill="#d9fdff"/>
-    ${callout(410, 74, 108, 50, '#7fe3ee')}
-    ${callout(46, 222, 88, 68, '#7fe3ee')}<path d="M134 240H158L166 246M134 272L188 366" stroke="#9fe6ee" stroke-width="1.5" fill="none" opacity=".85"/><circle cx="167" cy="247" r="3.5" fill="#d9fdff"/><circle cx="189" cy="368" r="3.5" fill="#d9fdff"/>
-    <path d="M412 252v34M412 270L390 368" stroke="#ff9ad8" stroke-width="1.8" fill="none"/><circle cx="389" cy="371" r="3.5" fill="#ffd1ee"/>
-    ${streak(100, 408, 62, '#35e6f5')}${streak(380, 452, 68, '#ff4fd0')}${streak(462, 412, 28, '#ff3d9a')}${streak(150, 478, 26, '#35e6f5')}`);
-
-  const tcss = 'left:534px;top:150px;font:800 84px/96px Sans;letter-spacing:-3.2px;white-space:nowrap;-webkit-background-clip:text;color:transparent;';
-  const layer = (bg, extra = '') => `<div class="abs" style="background:${bg};${tcss}${extra}" data-fit="704">${TITLE}</div>`;
-  let extrude = '';
-  for (let i = 7; i >= 1; i--) extrude += layer('linear-gradient(90deg,#2a7fa8,#4c53c4 45%,#9a3fb8 72%,#c9825a 94%,#4fae9a)', `margin:${i * 0.75}px 0 0 ${i * 0.75}px;`);
-
-  return { h: H, html: `<div class="abs" style="inset:0;border-radius:22px;overflow:hidden">
-  <div class="abs" style="inset:3px;border-radius:20px;overflow:hidden;background:radial-gradient(60% 110% at 0 40%,#0d4650 0%,#0a2531 32%,transparent 70%),radial-gradient(60% 110% at 100% 60%,#47205a 0%,#23143a 40%,transparent 78%),#070b15">
-    <div class="grid" style="background-size:42px 42px"></div>
-    ${behind}
-    <img class="abs" src="src/portrait-dots.png" style="left:16px;top:26px;width:494px;filter:blur(9px) saturate(1.5);mix-blend-mode:screen;opacity:.42">
-    <img class="abs" src="src/portrait-dots.png" style="left:16px;top:26px;width:494px;filter:drop-shadow(0 0 1.5px #7fd6ff66)">
-    <div class="abs" style="left:16px;top:26px;width:494px;height:504px;background:repeating-linear-gradient(0deg,#00000038 0 1px,transparent 1px 4px);-webkit-mask:radial-gradient(closest-side,#000 70%,transparent)"></div>
-    ${front}
-    <div class="abs mono" style="left:419px;top:80px;font-size:16px;line-height:19px;color:#c9fbff;letter-spacing:-.3px;white-space:nowrap;text-shadow:0 0 8px #00f5ff">SYS_RECOG:<br>ARSHIYA</div>
-    <div class="abs mono" style="left:50px;top:227px;width:79px;font-size:8px;line-height:9.8px;color:#a8eef5;text-align:right;white-space:nowrap"><b style="font-size:11px">ID_LOCK</b><br>grid: 2.75px<br>mode: dotmtx<br>lum: adaptive<br>rgb: c/v/m<br>src: photo</div>
-    <div class="abs mono" style="left:419px;top:253px;font-size:8.5px;line-height:11px;color:#ff9ad8;white-space:nowrap">CHANNEL: RGB<br>MODULE: 01<br>RENDER: OK</div>
-    ${layer(FACE, 'filter:blur(15px);opacity:.85;')}${extrude}
-    ${layer(FACE, '-webkit-text-stroke:3px #e6e9ff;')}${layer(FACE)}
-    ${layer('linear-gradient(#ffffff80 22%,#ffffff10 50%,transparent 52%)')}
-    <div class="abs" style="left:537px;top:247px;font:400 22px/30px Sans;color:#c3ccd8;white-space:nowrap" data-fit="702">FULL-STACK WEB ENGINEER // COMPUTER ENGINEERING STUDENT</div>
-    <div class="abs mono" style="left:537px;top:299px;font-size:21px;line-height:30px;letter-spacing:-.1px;color:#63e08a;text-shadow:0 0 12px #35d06a88;white-space:nowrap">&gt; npx arshiaabadeh --status=active</div>
-    ${pill(536, 188, '#ff5a63', '<i style="width:11px;height:11px;border-radius:9px;background:#ff5a63;box-shadow:0 0 8px #ff5a63"></i>', 'LIVE COMMITTING')}
-    ${pill(736, 248, '#4fdc7c', glyph(14, 18, 'M15 0L0 14h9L7 24 24 9h-10z', '#ffc53d'), 'OPEN TO COLLABORATION')}
-    ${pill(996, 240, '#a974ff', glyph(17, 17, 'M12 1l3.4 7.2 7.6 1-5.6 5.4 1.4 7.8L12 18.6 5.2 22.4l1.4-7.8L1 9.2l7.6-1z', '#b98bff'), 'FULL-STACK // DEVOPS')}
-    ${svg(W, H, `<path d="M28 74V30H72" fill="none" stroke="#7fd0da" stroke-width="2.6" opacity=".7"/><path d="M1246 30H1290V74M1290 456V500H1246" fill="none" stroke="#b79be0" stroke-width="2.6" opacity=".65"/><path d="M72 500H28V456" fill="none" stroke="#7fd0da" stroke-width="2.6" opacity=".5"/>`)}
-  </div>
-  ${svg(W, H, `<defs>${blur('g', 7)}<linearGradient id="bd"><stop offset="0" stop-color="#3fe9f0"/><stop offset=".35" stop-color="#4fb6e6"/><stop offset=".6" stop-color="#9a7af0"/><stop offset="1" stop-color="#f05fd6"/></linearGradient></defs>
-    <rect x="5" y="5" width="${W - 10}" height="${H - 10}" rx="19" fill="none" stroke="url(#bd)" stroke-width="9" filter="url(#g)" opacity=".75"/>
-    <rect x="3.5" y="3.5" width="${W - 7}" height="${H - 7}" rx="20" fill="none" stroke="url(#bd)" stroke-width="3.4"/>
-    <rect x="3.5" y="3.5" width="${W - 7}" height="${H - 7}" rx="20" fill="none" stroke="#fff" opacity=".4"/>`)}</div>` };
-}
+export const hero = (mobile) => (mobile
+  ? build(600, 340, ['ARSHIYA', 'ABADEH'], 0.72, 60, 90, subtitle(300, 264, ['Full-Stack Web Developer'], 24) + subtitle(300, 300, ['React', 'TypeScript', 'Node.js'], 20))
+  : build(1200, 280, ['ARSHIYA ABADEH'], 0.7, 82, 0, subtitle(600, 206, ['Full-Stack Web Developer', 'React', 'TypeScript', 'Node.js'], 20)));

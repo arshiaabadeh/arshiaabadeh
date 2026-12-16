@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "telemetry": "node scripts/fetch-telemetry.mjs && node scripts/render.mjs telemetry",
-    "portrait": "node scripts/portrait.mjs",
-    "render": "node scripts/render.mjs"
+    "telemetry": "node scripts/fetch-telemetry.mjs && node scripts/render.mjs telemetry && node scripts/render-svg.mjs",
+    "render": "node scripts/render.mjs && node scripts/render-svg.mjs",
+    "render:svg": "node scripts/render-svg.mjs"
   },
   "devDependencies": {
     "@fontsource/inter": "^5.3.2",
@@ -13,7 +13,6 @@
     "devicon": "^2.18.0",
     "playwright": "^1.66.0",
     "sharp": "^0.35.6",
-    "simple-icons": "^16.41.0",
-    "three": "^0.187.0"
+    "simple-icons": "^16.41.0"
   }
 }

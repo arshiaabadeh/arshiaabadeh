@@ -6,7 +6,6 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/sync-telemetry.yml', 'scripts/**', 'src/**']
 
 permissions:
   contents: write
@@ -25,13 +24,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Fetch GitHub data and render the panel
+      - name: Fetch GitHub data and render the panels
         run: npm run telemetry
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - name: Commit if changed
         run: |
-          git add data/telemetry.json assets/telemetry.png
+          git add data assets
           git diff --cached --quiet && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

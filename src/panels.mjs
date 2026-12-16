@@ -1,32 +1,5 @@
-import { COMMITS, SKILLS, RADAR } from './config.mjs';
+import { SKILLS, RADAR } from './config.mjs';
 import { W, esc, svg, blur, tinted, lineIcon, head } from './lib.mjs';
-
-/* ---------------------------------------------------------- git graph */
-export function git() {
-  const H = 348, ys = [100, 150, 199, 248, 298];
-  const rows = COMMITS.map((c, i) => {
-    const a = c.refs[0][1], b = c.refs.at(-1)[1];
-    const refs = c.refs.map(([t, k]) => `<b style="font-weight:400;color:${k};text-shadow:0 0 9px ${k}77">${esc(t)}</b>`).join('');
-    return `<div class="abs mono" style="left:107px;top:${ys[i] - 17}px;height:34px;display:flex;align-items:center;gap:13px;font-size:20.4px;letter-spacing:-.62px;white-space:nowrap;color:#e9eef4">
-      <span style="height:32px;padding:0 9px;border-radius:6px;display:flex;align-items:center;gap:9px;border:1.8px solid;border-color:${a}99 ${b}99 ${b}88 ${a}88;background:linear-gradient(90deg,${a}4a,${b}3d);box-shadow:0 0 12px ${a}33,inset 0 1px 0 #ffffff3a">${refs}</span>${c.hash} – ${esc(c.msg)}</div>`;
-  }).join('');
-
-  const [a, b, c, d, e] = [[35, ys[0]], [59, ys[1]], [83, ys[2]], [59, ys[3]], [35, ys[4]]];
-  const bend = (p, q) => { const m = (p[1] + q[1]) / 2; return `M${p}C${p[0]} ${m + 6} ${q[0]} ${m - 6} ${q}`; };
-  const path = (s, k) => `<path d="${s}" stroke="${k}" stroke-width="6" opacity=".5" filter="url(#g)" fill="none"/><path d="${s}" stroke="${k}" stroke-width="2.6" fill="none"/>`;
-  const dot = (p, k) => `<circle cx="${p[0]}" cy="${p[1]}" r="11" fill="${k}" opacity=".6" filter="url(#g)"/><circle cx="${p[0]}" cy="${p[1]}" r="7.8" fill="${k}"/><circle cx="${p[0] - 2}" cy="${p[1] - 2.5}" r="2.6" fill="#fff" opacity=".55"/>`;
-  // blur regions are in user space: a vertical line has a zero-width bounding box
-  const graph = svg(W, H, `<defs><filter id="g" filterUnits="userSpaceOnUse" x="0" y="0" width="200" height="${H}"><feGaussianBlur stdDeviation="4"/></filter></defs>
-    ${path(`M${a}L${e}`, '#4aa8ff')}${path(`M${b}L${d}`, '#a968f0')}${path(bend(a, b), '#5fa8ee')}${path(bend(b, c), '#f0a04b')}${path(bend(c, d), '#3fdcae')}${path(bend(d, e), '#b57bf5')}
-    ${dot(a, '#58b4ff')}${dot(b, '#ff9f45')}${dot(c, '#3fe3b0')}${dot(d, '#b96cff')}${dot(e, '#58b4ff')}`);
-
-  let floor = '';
-  for (let i = -14; i < 22; i++) floor += `<path d="M${900 + i * 46} 345l520 -290M${900 + i * 46} 55l520 290" stroke="#5f93ad"/>`;
-  return { h: H, html: `<div class="panel">
-    ${svg(W, H, `<defs><radialGradient id="m" cx=".86" cy=".62" r=".3"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient><mask id="mk"><rect width="${W}" height="${H}" fill="url(#m)"/></mask></defs><g mask="url(#mk)" opacity=".26">${floor}</g>`)}
-    <canvas data-scene="pipes" data-w="364" data-h="292" style="left:960px;top:56px;width:364px;height:292px;mix-blend-mode:screen;-webkit-mask:linear-gradient(90deg,transparent 19%,#000 36%)"></canvas>
-    ${graph}${rows}${head('<img src="node_modules/devicon/icons/git/git-original.svg">', 'GIT ARCHITECTURE // COMMIT LOG PIPELINE')}</div>` };
-}
 
 /* ---------------------------------------------------------- pedestals */
 function rhomb(cx, cy, rx, ry, k = 0.16) {
@@ -167,8 +140,3 @@ export function telemetry(t) {
     ${stat(263, plural(s.longest), 'longest streak')}
     <text x="1058" y="324" font-family="Mono" font-size="13" fill="#76838f">synced ${t.synced}</text>`)}${head(lineIcon('M2 12h4l3-8 5 16 3-8h5'), 'TELEMETRY // CONTRIBUTION STREAK')}</div>` };
 }
-
-/* -------------------------------------------------------- header bars */
-const bar = (icon, title, sub) => ({ h: 58, html: `<div class="panel bar">${head(icon, title, sub)}</div>` });
-export const reposHead = () => bar(lineIcon('M5 4.5A2.5 2.5 0 0 1 7.5 2H20v15H7.5A2.5 2.5 0 0 0 5 19.5zM5 19.5A2.5 2.5 0 0 0 7.5 22H9M14 22h6v-5M9 19v5l2.5-2L14 24v-5'), 'FEATURED REPOSITORIES //', 'gh repo list --pinned');
-export const connectHead = () => bar(lineIcon('M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7'), 'CONNECT // REACH OUT');

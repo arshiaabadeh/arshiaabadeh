@@ -1,13 +1,24 @@
 // Everything you are likely to edit lives here. Re-render with `npm run render`.
 export const USER = 'arshiaabadeh';
 
-export const COMMITS = [
-  { refs: [['HEAD -> main,', '#5fe08a'], ['origin/prod', '#f0a04b']], hash: '7a9e14b', msg: 'Launched Daneshmand School Portal (daneshmand-school.ir)' },
-  { refs: [['v2.1.0', '#f0a04b']], hash: 'f3c1a90', msg: 'Deployed Kerayeban Transport Platform (kerayeban.vercel.app)' },
-  { refs: [['docker/workflow', '#4fb0f5']], hash: '2b5d4e1', msg: 'Automated Eigenvoid Studio Video Production Pipeline' },
-  { refs: [['ui/3d-scroll', '#b57bf5']], hash: '9d2a0c4', msg: 'Deployed Eldergalaxy Luxury Wellness Web Platform' },
-  { refs: [['release/oss', '#b57bf5']], hash: '1c8b3f2', msg: 'Published full-stack starter templates & boilerplates' },
-];
+export const ABOUT = {
+  name: 'Arshiya Abadeh',
+  role: 'Full-Stack Web Developer',
+  location: 'Sirjan, Iran',
+  degree: 'B.Sc. Computer Engineering',
+  school: 'Sirjan University of Technology',
+  building: ['Full-Stack Web Apps', 'Custom React Platforms', 'AI Automation Pipelines'],
+  stack: {
+    Frontend: ['TypeScript', 'React', 'Next.js', 'Tailwind', 'Vite'],
+    Backend: ['Node.js', 'NestJS', 'PostgreSQL', 'Prisma'],
+  },
+  environment: ['Linux VPS • Docker • Git', 'AI-Augmented Workflows'],
+  status: 'ACTIVE',
+};
+
+// Language Universe order until public repos (this one excluded) contain 4+ languages.
+// After that the daily sync sorts it by bytes of code and adds percentages.
+export const LANGUAGE_FALLBACK = ['TypeScript', 'JavaScript', 'CSS', 'HTML', 'Python', 'SQL', 'PowerShell'];
 
 const dev = (d) => `node_modules/devicon/icons/${d}/${d}-original.svg`;
 export const SKILLS = [
@@ -36,16 +47,19 @@ export const RADAR = {
   ],
 };
 
-// `spark` is a decorative line, not a metric.
+// color: cyan, magenta or violet from the neon palette. scene: dashboard, pipeline or helix.
 export const REPOS = [
-  { id: 'daneshmand', title: 'daneshmand-school-portal', stack: 'TS • NestJS • Postgres', color: '#4aa3ff', accent: '#4aa3ff', spark: [0.2, 0.05, 0.42, 0.18, 0.58, 0.34, 0.8] },
-  { id: 'kerayeban', title: 'kerayeban-transport', stack: 'React • Node • Tailwind', color: '#3fe0c5', accent: '#46d86c', spark: [0.2, 0.05, 0.4, 0.2, 0.62, 0.42, 0.78] },
-  { id: 'eigenvoid', title: 'eigenvoid-studio', stack: 'Docker • Python • APIs', color: '#4fa8ff', accent: '#37c3f0', spark: [0.14, 0.44, 0.05, 0.24, 0.84, 0.36, 0.66] },
-  { id: 'eldergalaxy', title: 'eldergalaxy-wellness', stack: 'React • Vite • Motion', color: '#b36bff', accent: '#a558f5', spark: [0.18, 0.05, 0.38, 0.16, 0.5, 0.34, 0.76] },
+  { title: 'daneshmand-school-portal', site: 'daneshmand-school.ir', desc: 'School management & accounting platform', stack: 'TS • NestJS • Postgres', color: '#00F5FF', scene: 'dashboard' },
+  { title: 'eigenvoid-studio', site: 'automation pipeline', desc: 'Automated AI YouTube video pipeline via Docker & OAuth', stack: 'Docker • Python • APIs', color: '#8F00FF', scene: 'pipeline' },
+  { title: 'eldergalaxy-wellness', site: 'eldergalaxy.vercel.app', desc: 'Luxury wellness clinic web platform with 3D scroll animations', stack: 'React • Vite • Motion', color: '#FF007F', scene: 'helix' },
 ];
 
-// Add another entry, run `npm run render`, then link assets/connect-<id>.png in
-// README.md. Icons: node_modules/simple-icons/icons/<name>.svg
+// Connect buttons, none yet. To add one: uncomment a line, fill in the label, run
+// `npm ci && npm run render`, then uncomment the matching link at the end of README.md.
+// Icons: node_modules/simple-icons/icons/<name>.svg
 export const LINKS = [
-  { id: 'github', label: USER, icon: 'node_modules/simple-icons/icons/github.svg', color: '#8fb4ff' },
+  // { id: 'email', label: 'you@example.com', icon: 'node_modules/simple-icons/icons/gmail.svg', color: '#FF007F' },
+  // { id: 'telegram', label: '@your_handle', icon: 'node_modules/simple-icons/icons/telegram.svg', color: '#00F5FF' },
+  // { id: 'instagram', label: '@your_handle', icon: 'node_modules/simple-icons/icons/instagram.svg', color: '#8F00FF' },
+  // { id: 'linkedin', label: 'your-name', icon: 'assets-src/linkedin.svg', color: '#00F5FF' }, // not in simple-icons: supply your own SVG
 ];
